@@ -1,6 +1,9 @@
 'use client';
 
+import { useState } from 'react';
 import { motion } from 'framer-motion';
+import ApplicationModal from './ApplicationModal';
+import AdminNav from './AdminNav';
 import styles from './HeroSection.module.scss';
 
 export default function HeroSection() {

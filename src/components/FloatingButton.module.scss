@@ -1,6 +1,18 @@
 @import '../styles/variables';
 @import '../styles/mixins';
 
+.floatingButtonLink,
+.floatingButtonWrapper {
+  position: fixed;
+  bottom: 2rem;
+  right: 2rem;
+  z-index: 1000;
+  background: none;
+  border: none;
+  padding: 0;
+  text-decoration: none;
+}
+
 .floatingButton {
   position: fixed;
   bottom: $spacing-xl;

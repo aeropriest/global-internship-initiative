@@ -4,41 +4,44 @@ import { motion } from 'framer-motion';
 import styles from './FloatingButton.module.scss';
 
 interface FloatingButtonProps {
-  onClick: () => void;
+  href?: string;
+  onClick?: () => void;
 }
 
-export default function FloatingButton({ onClick }: FloatingButtonProps) {
-  return (
-    <motion.button
+export default function FloatingButton({ href, onClick }: FloatingButtonProps) {
+  const buttonContent = (
+    <motion.div
       className={styles.floatingButton}
-      onClick={onClick}
       initial={{ scale: 0, opacity: 0 }}
       animate={{ scale: 1, opacity: 1 }}
       transition={{ 
-        type: "spring", 
-        stiffness: 260, 
-        damping: 20,
-        delay: 1.5 
+        duration: 0.6, 
+        delay: 1.5,
+        type: "spring",
+        stiffness: 200,
+        damping: 15
       }}
       whileHover={{ 
-        scale: 1.05,
-        y: -4
+        scale: 1.1,
+        boxShadow: "0 10px 30px rgba(102, 126, 234, 0.4)"
       }}
       whileTap={{ scale: 0.95 }}
     >
-      <span className={styles.buttonText}>I'm interested!</span>
-      <motion.div 
-        className={styles.pulse}
-        animate={{ 
-          scale: [1, 1.2, 1],
-          opacity: [0.7, 0, 0.7]
-        }}
-        transition={{ 
-          duration: 2,
-          repeat: Infinity,
-          ease: "easeInOut"
-        }}
-      />
-    </motion.button>
+      Apply Now
+    </motion.div>
+  );
+
+  if (href) {
+    return (
+      <a href={href} className={styles.floatingButtonLink}>
+        {buttonContent}
+      </a>
+    );
+  }
+
+  return (
+    <button onClick={onClick} className={styles.floatingButtonWrapper}>
+      {buttonContent}
+    </button>
   );
 }

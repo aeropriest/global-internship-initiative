@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useDropzone } from 'react-dropzone';
 import styles from './ApplicationModal.module.scss';
@@ -15,13 +15,27 @@ interface FormData {
   lastName: string;
   email: string;
   phone: string;
+  location: string;
+  nationality: string;
+  rightToWork: boolean;
+  positionId: string;
+  roleInterest: string;
   university: string;
   degree: string;
   graduationYear: string;
-  department: string;
   experience: string;
   motivation: string;
   availability: string;
+  gdprConsent: boolean;
+  marketingConsent: boolean;
+}
+
+interface Position {
+  id: string;
+  name: string;
+  description: string;
+  tags: string[];
+  source: string;
 }
 
 export default function ApplicationModal({ isOpen, onClose }: ApplicationModalProps) {
@@ -31,20 +45,31 @@ export default function ApplicationModal({ isOpen, onClose }: ApplicationModalPr
     lastName: '',
     email: '',
     phone: '',
+    location: '',
+    nationality: '',
+    rightToWork: false,
+    positionId: '',
+    roleInterest: '',
     university: '',
     degree: '',
     graduationYear: '',
-    department: '',
     experience: '',
     motivation: '',
-    availability: ''
+    availability: '',
+    gdprConsent: false,
+    marketingConsent: false
   });
   const [uploadedFiles, setUploadedFiles] = useState<File[]>([]);
   const [isRecording, setIsRecording] = useState(false);
   const [recordedVideo, setRecordedVideo] = useState<Blob | null>(null);
   const [recordingTime, setRecordingTime] = useState(0);
+  const [positions, setPositions] = useState<Position[]>([]);
+  const [loadingPositions, setLoadingPositions] = useState(false);
+  const [showHireflixIframe, setShowHireflixIframe] = useState(false);
+  const [hireflixInterviewUrl, setHireflixInterviewUrl] = useState('');
+  const [candidateId, setCandidateId] = useState('');
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
-  const videoRef = useRef<HTMLVideoElement>(null);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
@@ -59,9 +84,43 @@ export default function ApplicationModal({ isOpen, onClose }: ApplicationModalPr
     }
   });
 
+  // Fetch available positions when modal opens
+  useEffect(() => {
+    if (isOpen && positions.length === 0) {
+      fetchPositions();
+    }
+  }, [isOpen]);
+
+  const fetchPositions = async () => {
+    try {
+      setLoadingPositions(true);
+      console.log('📋 Fetching available positions from Hireflix...');
+      
+      const response = await fetch('/api/hireflix-positions');
+      if (response.ok) {
+        const data = await response.json();
+        setPositions(data.positions || []);
+        console.log(`✅ Loaded ${data.positions?.length || 0} positions from Hireflix`);
+      } else {
+        console.error('Failed to fetch positions from Hireflix');
+        const errorData = await response.json();
+        console.error('Error details:', errorData.error);
+      }
+    } catch (error) {
+      console.error('Error fetching positions:', error);
+    } finally {
+      setLoadingPositions(false);
+    }
+  };
+
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
-    const { name, value } = e.target;
-    setFormData(prev => ({ ...prev, [name]: value }));
+    const { name, value, type } = e.target;
+    const checked = (e.target as HTMLInputElement).checked;
+    
+    setFormData(prev => ({ 
+      ...prev, 
+      [name]: type === 'checkbox' ? checked : value 
+    }));
   };
 
   const startRecording = async () => {
@@ -120,24 +179,148 @@ export default function ApplicationModal({ isOpen, onClose }: ApplicationModalPr
   };
 
   const nextStep = () => {
-    if (step < 3) setStep(step + 1);
+    if (step < 4) setStep(step + 1);
   };
 
   const prevStep = () => {
     if (step > 1) setStep(step - 1);
   };
 
-  const handleSubmit = () => {
-    // Here you would typically send the data to your backend
-    console.log('Form Data:', formData);
-    console.log('Files:', uploadedFiles);
-    console.log('Video:', recordedVideo);
-    alert('Application submitted successfully!');
-    onClose();
+  const handleSubmit = async () => {
+    try {
+      console.log('🚀 Starting new application flow...');
+      console.log('📝 Form data being submitted:', JSON.stringify(formData, null, 2));
+      
+      // Step 1: Create candidate in Manatal first
+      console.log('👤 Step 1: Creating candidate in Manatal...');
+      
+      const submitFormData = new FormData();
+      
+      // Add all form fields
+      Object.entries(formData).forEach(([key, value]) => {
+        submitFormData.append(key, value.toString());
+        console.log(`📋 Added form field: ${key} = ${value}`);
+      });
+      
+      // Add files
+      uploadedFiles.forEach((file, index) => {
+        submitFormData.append('files', file);
+        console.log(`📎 Added file ${index + 1}: ${file.name} (${file.size} bytes, ${file.type})`);
+      });
+      
+      console.log('🌐 Creating candidate in Manatal...');
+      const startTime = Date.now();
+      
+      const response = await fetch('/api/create-candidate', {
+        method: 'POST',
+        body: submitFormData,
+      });
+      
+      const endTime = Date.now();
+      console.log(`⏱️ Candidate creation completed in ${endTime - startTime}ms`);
+      console.log(`📊 Response status: ${response.status} ${response.statusText}`);
+      
+      const result = await response.json();
+      console.log('📥 Candidate creation response:', JSON.stringify(result, null, 2));
+      
+      if (response.ok && result.success) {
+        console.log('✅ Candidate created in Manatal successfully!');
+        console.log(`🎯 Candidate score: ${result.score}/70`);
+        console.log(`👤 Candidate ID: ${result.candidateId}`);
+        
+        setCandidateId(result.candidateId);
+        
+        // Step 2: Get Hireflix interview URL
+        console.log('🎬 Step 2: Getting Hireflix interview URL...');
+        
+        const selectedPosition = positions.find(p => p.id === formData.positionId);
+        if (!selectedPosition) {
+          throw new Error('Selected position not found');
+        }
+        
+        const hireflixResponse = await fetch('/api/create-hireflix-interview', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            positionId: formData.positionId,
+            candidateEmail: formData.email,
+            candidateName: `${formData.firstName} ${formData.lastName}`,
+            manatalCandidateId: result.candidateId
+          }),
+        });
+        
+        const hireflixResult = await hireflixResponse.json();
+        console.log('📥 Hireflix response:', JSON.stringify(hireflixResult, null, 2));
+        
+        if (hireflixResponse.ok && hireflixResult.success) {
+          console.log('✅ Hireflix interview created successfully!');
+          console.log(`🔗 Interview URL: ${hireflixResult.interviewUrl}`);
+          
+          // Step 3: Show Hireflix iframe
+          setHireflixInterviewUrl(hireflixResult.interviewUrl);
+          setShowHireflixIframe(true);
+          setStep(4); // Move to iframe step
+          
+        } else {
+          console.error('❌ Hireflix interview creation failed:', hireflixResult.error);
+          alert(`Candidate created in Manatal, but interview setup failed: ${hireflixResult.error}`);
+        }
+        
+      } else {
+        console.error('❌ Candidate creation failed:', result.error);
+        alert(`Error: ${result.error}`);
+      }
+    } catch (error) {
+      console.error('💥 Submission error:', error);
+      console.error('Error details:', {
+        message: error instanceof Error ? error.message : 'Unknown error',
+        stack: error instanceof Error ? error.stack : 'No stack trace',
+        name: error instanceof Error ? error.name : 'Unknown'
+      });
+      alert('Failed to submit application. Please try again.');
+    }
   };
 
   const removeFile = (index: number) => {
     setUploadedFiles(prev => prev.filter((_, i) => i !== index));
+  };
+
+  const handleInterviewComplete = async () => {
+    try {
+      console.log('✅ Interview completed by candidate');
+      console.log('🔄 Finalizing application...');
+      
+      // Update Manatal with interview completion
+      const updateResponse = await fetch('/api/finalize-application', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          candidateId: candidateId,
+          interviewUrl: hireflixInterviewUrl,
+          positionId: formData.positionId
+        }),
+      });
+      
+      const updateResult = await updateResponse.json();
+      console.log('📥 Finalization response:', JSON.stringify(updateResult, null, 2));
+      
+      if (updateResponse.ok) {
+        console.log('✅ Application finalized successfully!');
+        alert('Thank you! Your application and video interview have been completed successfully. We will review your application and get back to you soon.');
+        onClose();
+      } else {
+        console.error('❌ Application finalization failed:', updateResult.error);
+        alert('Interview completed, but there was an issue finalizing your application. Please contact support.');
+      }
+      
+    } catch (error) {
+      console.error('💥 Error finalizing application:', error);
+      alert('Interview completed, but there was an issue finalizing your application. Please contact support.');
+    }
   };
 
   if (!isOpen) return null;
@@ -176,6 +359,58 @@ export default function ApplicationModal({ isOpen, onClose }: ApplicationModalPr
                 exit={{ x: -50, opacity: 0 }}
               >
                 <h3 className={styles.stepTitle}>Personal Information</h3>
+                
+                {/* Position Selection */}
+                <div className={styles.positionSelection}>
+                  <label>Select Position *</label>
+                  {loadingPositions ? (
+                    <div className={styles.loadingPositions}>
+                      <span>Loading available positions...</span>
+                    </div>
+                  ) : positions.length === 0 ? (
+                    <div className={styles.noPositions}>
+                      <span>No positions available at the moment. Please try again later.</span>
+                    </div>
+                  ) : (
+                    <div className={styles.positionsGrid}>
+                      {positions.map((position) => (
+                        <div
+                          key={position.id}
+                          className={`${styles.positionCard} ${formData.positionId === position.id ? styles.selected : ''}`}
+                          onClick={() => setFormData(prev => ({ 
+                            ...prev, 
+                            positionId: position.id, 
+                            roleInterest: position.name.toLowerCase().includes('operations') ? 'operations' : 
+                                        position.name.toLowerCase().includes('admin') ? 'admin' : 
+                                        position.name.toLowerCase().includes('golf') ? 'golf-ops-hospitality' : 
+                                        'other'
+                          }))}
+                        >
+                          <div className={styles.positionHeader}>
+                            <h4>{position.name}</h4>
+                            <span className={styles.positionType}>Internship</span>
+                          </div>
+                          <div className={styles.positionDetails}>
+                            <p><strong>Source:</strong> Hireflix</p>
+                            <p><strong>Type:</strong> Video Interview Position</p>
+                            <p><strong>Status:</strong> Available</p>
+                          </div>
+                          {position.description && (
+                            <p className={styles.positionDescription}>{position.description}</p>
+                          )}
+                          {position.tags.length > 0 && (
+                            <div className={styles.positionTags}>
+                              {position.tags.map((tag, index) => (
+                                <span key={index} className={styles.tag}>{tag}</span>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
                 <div className={styles.formGrid}>
                   <div className={styles.formGroup}>
                     <label>First Name *</label>
@@ -218,6 +453,28 @@ export default function ApplicationModal({ isOpen, onClose }: ApplicationModalPr
                     />
                   </div>
                   <div className={styles.formGroup}>
+                    <label>Location *</label>
+                    <input
+                      type="text"
+                      name="location"
+                      value={formData.location}
+                      onChange={handleInputChange}
+                      placeholder="City, Country"
+                      required
+                    />
+                  </div>
+                  <div className={styles.formGroup}>
+                    <label>Nationality/Passport *</label>
+                    <input
+                      type="text"
+                      name="nationality"
+                      value={formData.nationality}
+                      onChange={handleInputChange}
+                      placeholder="e.g., British, Australian"
+                      required
+                    />
+                  </div>
+                  <div className={styles.formGroup}>
                     <label>University *</label>
                     <input
                       type="text"
@@ -252,18 +509,17 @@ export default function ApplicationModal({ isOpen, onClose }: ApplicationModalPr
                     </select>
                   </div>
                   <div className={styles.formGroup}>
-                    <label>Preferred Department *</label>
+                    <label>Role Interest *</label>
                     <select
-                      name="department"
-                      value={formData.department}
+                      name="roleInterest"
+                      value={formData.roleInterest}
                       onChange={handleInputChange}
                       required
                     >
-                      <option value="">Select Department</option>
-                      <option value="golf-operations">Golf Operations</option>
-                      <option value="hospitality">Hospitality</option>
-                      <option value="fb">Food & Beverage</option>
+                      <option value="">Select Role</option>
+                      <option value="golf-ops-hospitality">Golf Ops & Hospitality</option>
                       <option value="agronomy">Agronomy</option>
+                      <option value="fb">F&B</option>
                     </select>
                   </div>
                 </div>
@@ -315,6 +571,44 @@ export default function ApplicationModal({ isOpen, onClose }: ApplicationModalPr
                     <option value="6-months">6 months</option>
                     <option value="12-months">12 months</option>
                   </select>
+                </div>
+
+                <div className={styles.checkboxGroup}>
+                  <label className={styles.checkboxLabel}>
+                    <input
+                      type="checkbox"
+                      name="rightToWork"
+                      checked={formData.rightToWork}
+                      onChange={handleInputChange}
+                      required
+                    />
+                    <span>I have the right to work in my target destination country *</span>
+                  </label>
+                </div>
+
+                <div className={styles.checkboxGroup}>
+                  <label className={styles.checkboxLabel}>
+                    <input
+                      type="checkbox"
+                      name="gdprConsent"
+                      checked={formData.gdprConsent}
+                      onChange={handleInputChange}
+                      required
+                    />
+                    <span>By submitting this form, you consent to Global Talent Solutions processing your data for recruitment. We may store your CV and video for up to 36 months for current and future roles. You can withdraw consent at any time by contacting sean@globaltalentsolutions.net *</span>
+                  </label>
+                </div>
+
+                <div className={styles.checkboxGroup}>
+                  <label className={styles.checkboxLabel}>
+                    <input
+                      type="checkbox"
+                      name="marketingConsent"
+                      checked={formData.marketingConsent}
+                      onChange={handleInputChange}
+                    />
+                    <span>I would like to receive marketing communications and featured job opportunities</span>
+                  </label>
                 </div>
 
                 <div className={styles.formGroup}>
@@ -409,14 +703,56 @@ export default function ApplicationModal({ isOpen, onClose }: ApplicationModalPr
                 </div>
               </motion.div>
             )}
+
+            {step === 4 && (
+              <motion.div 
+                className={styles.step}
+                initial={{ x: 50, opacity: 0 }}
+                animate={{ x: 0, opacity: 1 }}
+                exit={{ x: -50, opacity: 0 }}
+              >
+                <h3 className={styles.stepTitle}>Complete Your Video Interview</h3>
+                <p className={styles.interviewInstructions}>
+                  Please complete your video interview below. The interview will be conducted directly through Hireflix.
+                  Once completed, your application will be finalized.
+                </p>
+
+                <div className={styles.hireflixContainer}>
+                  {showHireflixIframe && hireflixInterviewUrl ? (
+                    <div className={styles.iframeWrapper}>
+                      <iframe
+                        src={hireflixInterviewUrl}
+                        className={styles.hireflixIframe}
+                        title="Hireflix Video Interview"
+                        allow="camera; microphone"
+                        onLoad={() => console.log('🎬 Hireflix iframe loaded')}
+                      />
+                      <div className={styles.iframeControls}>
+                        <button 
+                          className={styles.completeButton}
+                          onClick={handleInterviewComplete}
+                        >
+                          I've Completed the Interview
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className={styles.loadingInterview}>
+                      <div className={styles.spinner}></div>
+                      <p>Setting up your video interview...</p>
+                    </div>
+                  )}
+                </div>
+              </motion.div>
+            )}
           </div>
 
           <div className={styles.footer}>
             <div className={styles.stepIndicator}>
-              Step {step} of 3
+              Step {step} of {step === 4 ? 4 : 3}
             </div>
             <div className={styles.buttons}>
-              {step > 1 && (
+              {step > 1 && step < 4 && (
                 <button className={styles.prevButton} onClick={prevStep}>
                   Previous
                 </button>
@@ -425,15 +761,15 @@ export default function ApplicationModal({ isOpen, onClose }: ApplicationModalPr
                 <button className={styles.nextButton} onClick={nextStep}>
                   Next
                 </button>
-              ) : (
+              ) : step === 3 ? (
                 <button 
                   className={styles.submitButton} 
                   onClick={handleSubmit}
                   disabled={!recordedVideo}
                 >
-                  Submit Application
+                  Submit Application & Start Interview
                 </button>
-              )}
+              ) : null}
             </div>
           </div>
         </motion.div>

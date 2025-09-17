@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "../styles/globals.scss";
 
 export const metadata: Metadata = {
@@ -6,7 +6,11 @@ export const metadata: Metadata = {
   description: "Join the Global Internship Initiative - connecting motivated graduates with leading clubs worldwide. Quality talent, better service, higher revenue.",
   keywords: "internship, hospitality, golf, club management, global talent, 59club",
   authors: [{ name: "59club Academy" }],
-  viewport: "width=device-width, initial-scale=1",
+};
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
 };
 
 export default function RootLayout({
