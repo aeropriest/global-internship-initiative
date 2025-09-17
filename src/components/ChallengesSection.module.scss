@@ -1,0 +1,183 @@
+@import '../styles/variables';
+@import '../styles/mixins';
+
+.challenges {
+  padding: $spacing-4xl 0;
+  background: $background-secondary;
+  
+  @include mobile {
+    padding: $spacing-3xl 0;
+  }
+}
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 $spacing-lg;
+  
+  @include mobile {
+    padding: 0 $spacing-md;
+  }
+}
+
+.header {
+  text-align: center;
+  margin-bottom: $spacing-4xl;
+  
+  @include mobile {
+    margin-bottom: $spacing-3xl;
+  }
+}
+
+.title {
+  @include heading-2;
+  color: $text-primary;
+  max-width: 800px;
+  margin: 0 auto;
+  
+  @include mobile {
+    font-size: $text-3xl;
+  }
+}
+
+.challengesGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: $spacing-3xl;
+  margin-bottom: $spacing-4xl;
+  
+  @include mobile {
+    grid-template-columns: 1fr;
+    gap: $spacing-2xl;
+    margin-bottom: $spacing-3xl;
+  }
+}
+
+.challenge {
+  text-align: center;
+  padding: $spacing-2xl;
+  
+  @include mobile {
+    padding: $spacing-lg;
+  }
+}
+
+.challengeIcon {
+  margin-bottom: $spacing-xl;
+  
+  .iconCircle {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: $gradient-primary;
+    color: $text-white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: $text-2xl;
+    font-weight: $font-bold;
+    margin: 0 auto;
+    box-shadow: $shadow-lg;
+    
+    @include mobile {
+      width: 60px;
+      height: 60px;
+      font-size: $text-xl;
+    }
+  }
+}
+
+.challengeTitle {
+  @include heading-3;
+  color: $accent-pink;
+  margin-bottom: $spacing-lg;
+  font-size: $text-2xl;
+  
+  @include mobile {
+    font-size: $text-xl;
+    margin-bottom: $spacing-md;
+  }
+}
+
+.challengeText {
+  @include body-regular;
+  color: $text-secondary;
+  line-height: 1.7;
+}
+
+.solution {
+  background: $gradient-primary;
+  border-radius: $radius-2xl;
+  padding: $spacing-3xl;
+  text-align: center;
+  color: $text-white;
+  position: relative;
+  overflow: hidden;
+  
+  @include mobile {
+    padding: $spacing-2xl;
+  }
+  
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='2' fill='%23ffffff' opacity='0.1'/%3E%3C/svg%3E") repeat;
+    background-size: 50px 50px;
+    animation: float 20s linear infinite;
+  }
+}
+
+.solutionIcon {
+  margin-bottom: $spacing-xl;
+  position: relative;
+  z-index: 1;
+  
+  .iconCircle {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(10px);
+    color: $text-white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: $text-3xl;
+    font-weight: $font-bold;
+    margin: 0 auto;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    
+    @include mobile {
+      width: 80px;
+      height: 80px;
+      font-size: $text-2xl;
+    }
+  }
+}
+
+.solutionText {
+  @include body-large;
+  color: $text-white;
+  line-height: 1.7;
+  max-width: 700px;
+  margin: 0 auto;
+  position: relative;
+  z-index: 1;
+  
+  @include mobile {
+    font-size: $text-base;
+  }
+}
+
+@keyframes float {
+  0% {
+    transform: translateX(0) translateY(0);
+  }
+  100% {
+    transform: translateX(-50px) translateY(-50px);
+  }
+}

@@ -1,0 +1,120 @@
+@import '../styles/variables';
+@import '../styles/mixins';
+
+.value {
+  padding: $spacing-4xl 0;
+  background: $background-primary;
+  
+  @include mobile {
+    padding: $spacing-3xl 0;
+  }
+}
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 $spacing-lg;
+  
+  @include mobile {
+    padding: 0 $spacing-md;
+  }
+}
+
+.header {
+  text-align: center;
+  margin-bottom: $spacing-4xl;
+  max-width: 800px;
+  margin-left: auto;
+  margin-right: auto;
+  
+  @include mobile {
+    margin-bottom: $spacing-3xl;
+  }
+}
+
+.title {
+  @include heading-2;
+  color: $text-primary;
+  margin-bottom: $spacing-xl;
+  
+  @include mobile {
+    font-size: $text-3xl;
+    margin-bottom: $spacing-lg;
+  }
+}
+
+.subtitle {
+  @include body-large;
+  color: $text-secondary;
+  margin-bottom: $spacing-lg;
+  line-height: 1.7;
+  
+  @include mobile {
+    font-size: $text-base;
+    margin-bottom: $spacing-md;
+  }
+}
+
+.description {
+  @include body-regular;
+  color: $text-secondary;
+  line-height: 1.7;
+}
+
+.benefitsGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: $spacing-2xl;
+  
+  @include mobile {
+    grid-template-columns: 1fr;
+    gap: $spacing-lg;
+  }
+}
+
+.benefit {
+  @include card;
+  text-align: center;
+  border: 1px solid rgba($primary-purple, 0.1);
+  transition: all $transition-normal;
+  
+  &:hover {
+    border-color: rgba($primary-purple, 0.3);
+    transform: translateY(-8px);
+    
+    .benefitIcon span {
+      transform: scale(1.1);
+    }
+  }
+}
+
+.benefitIcon {
+  margin-bottom: $spacing-lg;
+  
+  span {
+    font-size: $text-4xl;
+    display: inline-block;
+    transition: transform $transition-normal;
+    
+    @include mobile {
+      font-size: $text-3xl;
+    }
+  }
+}
+
+.benefitTitle {
+  @include heading-3;
+  color: $primary-purple;
+  margin-bottom: $spacing-md;
+  font-size: $text-xl;
+  
+  @include mobile {
+    font-size: $text-lg;
+  }
+}
+
+.benefitDescription {
+  @include body-regular;
+  color: $text-secondary;
+  line-height: 1.6;
+}

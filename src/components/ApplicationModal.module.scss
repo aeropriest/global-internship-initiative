@@ -1,0 +1,348 @@
+@import '../styles/variables';
+@import '../styles/mixins';
+
+.overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(4px);
+  z-index: $z-modal-backdrop;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: $spacing-lg;
+}
+
+.modal {
+  background: $background-primary;
+  border-radius: $radius-2xl;
+  width: 100%;
+  max-width: 900px;
+  max-height: 95vh;
+  overflow: hidden;
+  box-shadow: $shadow-2xl;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: $spacing-2xl;
+  border-bottom: 1px solid rgba($primary-purple, 0.1);
+}
+
+.title {
+  @include heading-3;
+  color: $primary-purple;
+  margin: 0;
+  
+  @include mobile {
+    font-size: $text-xl;
+  }
+}
+
+.closeButton {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgba($primary-purple, 0.1);
+  color: $primary-purple;
+  border: none;
+  font-size: $text-2xl;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all $transition-fast;
+  
+  &:hover {
+    background: rgba($primary-purple, 0.2);
+    transform: scale(1.1);
+  }
+}
+
+.progressBar {
+  height: 4px;
+  background: rgba($primary-purple, 0.1);
+  position: relative;
+}
+
+.progress {
+  height: 100%;
+  background: $gradient-primary;
+  transition: width $transition-normal;
+}
+
+.content {
+  padding: $spacing-2xl;
+  flex: 1;
+  overflow-y: auto;
+  min-height: 0;
+  
+  @include mobile {
+    padding: $spacing-lg;
+  }
+}
+
+.step {
+  min-height: 300px;
+}
+
+.stepTitle {
+  @include heading-3;
+  color: $text-primary;
+  margin-bottom: $spacing-xl;
+  font-size: $text-2xl;
+  
+  @include mobile {
+    font-size: $text-xl;
+    margin-bottom: $spacing-lg;
+  }
+}
+
+.formGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: $spacing-lg;
+  
+  @include mobile {
+    grid-template-columns: 1fr;
+    gap: $spacing-md;
+  }
+}
+
+.formGroup {
+  display: flex;
+  flex-direction: column;
+  
+  label {
+    @include body-regular;
+    color: $text-primary;
+    font-weight: $font-medium;
+    margin-bottom: $spacing-sm;
+  }
+  
+  input,
+  textarea,
+  select {
+    padding: $spacing-md;
+    border: 2px solid rgba($primary-purple, 0.2);
+    border-radius: $radius-lg;
+    font-size: $text-base;
+    transition: border-color $transition-fast;
+    
+    &:focus {
+      border-color: $primary-purple;
+      outline: none;
+    }
+    
+    &::placeholder {
+      color: $text-light;
+    }
+  }
+  
+  textarea {
+    resize: vertical;
+    min-height: 100px;
+  }
+}
+
+.dropzone {
+  border: 2px dashed rgba($primary-purple, 0.3);
+  border-radius: $radius-lg;
+  padding: $spacing-2xl;
+  text-align: center;
+  cursor: pointer;
+  transition: all $transition-fast;
+  
+  &:hover,
+  &.active {
+    border-color: $primary-purple;
+    background: rgba($primary-purple, 0.05);
+  }
+}
+
+.dropzoneContent {
+  .uploadIcon {
+    font-size: $text-4xl;
+    display: block;
+    margin-bottom: $spacing-md;
+  }
+  
+  p {
+    color: $text-secondary;
+    margin-bottom: $spacing-sm;
+    
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
+  
+  .dropzoneSubtext {
+    font-size: $text-sm;
+    color: $text-light;
+  }
+}
+
+.fileList {
+  margin-top: $spacing-lg;
+}
+
+.fileItem {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: $spacing-md;
+  background: rgba($primary-purple, 0.05);
+  border-radius: $radius-md;
+  margin-bottom: $spacing-sm;
+  
+  &:last-child {
+    margin-bottom: 0;
+  }
+  
+  span {
+    color: $text-primary;
+    font-size: $text-sm;
+  }
+  
+  button {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: rgba($accent-pink, 0.2);
+    color: $accent-pink;
+    border: none;
+    cursor: pointer;
+    font-size: $text-lg;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    
+    &:hover {
+      background: rgba($accent-pink, 0.3);
+    }
+  }
+}
+
+.videoInstructions {
+  @include body-regular;
+  color: $text-secondary;
+  margin-bottom: $spacing-xl;
+  text-align: center;
+  line-height: 1.6;
+}
+
+.videoSection {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.recordingArea,
+.recordedVideo {
+  width: 100%;
+  max-width: 500px;
+}
+
+.videoPreview {
+  width: 100%;
+  height: 300px;
+  background: $background-dark;
+  border-radius: $radius-lg;
+  object-fit: cover;
+}
+
+.recordingControls {
+  margin-top: $spacing-lg;
+  text-align: center;
+}
+
+.recordButton {
+  @include button-primary;
+  font-size: $text-lg;
+  padding: $spacing-lg $spacing-2xl;
+}
+
+.recordingActive {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: $spacing-md;
+}
+
+.stopButton {
+  @include button-primary;
+  background: $accent-pink;
+  font-size: $text-lg;
+  padding: $spacing-lg $spacing-2xl;
+  
+  &:hover {
+    background: darken($accent-pink, 10%);
+  }
+}
+
+.timer {
+  font-family: $font-secondary;
+  font-size: $text-xl;
+  font-weight: $font-bold;
+  color: $accent-pink;
+  background: rgba($accent-pink, 0.1);
+  padding: $spacing-sm $spacing-lg;
+  border-radius: $radius-full;
+}
+
+.rerecordButton {
+  @include button-secondary;
+  margin-top: $spacing-lg;
+}
+
+.footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: $spacing-2xl;
+  border-top: 1px solid rgba($primary-purple, 0.1);
+  flex-shrink: 0;
+  
+  @include mobile {
+    padding: $spacing-lg;
+    flex-direction: column;
+    gap: $spacing-md;
+  }
+}
+
+.stepIndicator {
+  color: $text-secondary;
+  font-size: $text-sm;
+  font-weight: $font-medium;
+}
+
+.buttons {
+  display: flex;
+  gap: $spacing-md;
+}
+
+.prevButton {
+  @include button-secondary;
+}
+
+.nextButton,
+.submitButton {
+  @include button-primary;
+  
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    
+    &:hover {
+      transform: none;
+    }
+  }
+}

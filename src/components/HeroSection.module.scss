@@ -1,0 +1,111 @@
+@import '../styles/variables';
+@import '../styles/mixins';
+
+.hero {
+  min-height: 100vh;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  @include gradient-primary;
+  overflow: hidden;
+}
+
+.container {
+  max-width: 1200px;
+  width: 100%;
+  padding: 0 $spacing-lg;
+  position: relative;
+  z-index: 2;
+  
+  @include mobile {
+    padding: 0 $spacing-md;
+  }
+}
+
+.content {
+  text-align: center;
+  color: $text-white;
+}
+
+.logo {
+  margin-bottom: $spacing-3xl;
+  
+  .logoText {
+    font-family: $font-secondary;
+    font-size: $text-4xl;
+    font-weight: $font-extrabold;
+    color: $text-white;
+    margin-right: $spacing-xs;
+    
+    @include mobile {
+      font-size: $text-3xl;
+    }
+  }
+  
+  .logoSub {
+    font-family: $font-secondary;
+    font-size: $text-2xl;
+    font-weight: $font-medium;
+    color: $text-white;
+    margin-right: $spacing-md;
+    
+    @include mobile {
+      font-size: $text-xl;
+    }
+  }
+  
+  .logoAcademy {
+    font-family: $font-secondary;
+    font-size: $text-xl;
+    font-weight: $font-medium;
+    color: rgba(255, 255, 255, 0.8);
+    font-style: italic;
+    
+    @include mobile {
+      font-size: $text-lg;
+    }
+  }
+}
+
+.title {
+  @include heading-1;
+  color: $text-white;
+  margin-bottom: $spacing-4xl;
+  line-height: 0.9;
+  letter-spacing: -0.03em;
+  
+  @include mobile {
+    font-size: $text-4xl;
+    margin-bottom: $spacing-3xl;
+  }
+  
+  @include tablet {
+    font-size: $text-5xl;
+  }
+}
+
+.poweredBy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: $spacing-md;
+  color: rgba(255, 255, 255, 0.8);
+  font-size: $text-sm;
+  font-weight: $font-medium;
+  
+  .gtsLogo {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    font-size: $text-xs;
+    font-weight: $font-bold;
+    letter-spacing: 0.1em;
+    
+    span:first-child {
+      margin-bottom: -2px;
+    }
+  }
+}
+
+// Wave pattern removed

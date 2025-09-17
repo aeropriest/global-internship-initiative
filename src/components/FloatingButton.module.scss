@@ -1,0 +1,58 @@
+@import '../styles/variables';
+@import '../styles/mixins';
+
+.floatingButton {
+  position: fixed;
+  bottom: $spacing-xl;
+  right: $spacing-xl;
+  z-index: $z-fixed;
+  background: $gradient-primary;
+  color: $text-white;
+  border: none;
+  border-radius: $radius-full;
+  padding: $spacing-lg $spacing-2xl;
+  font-weight: $font-semibold;
+  font-size: $text-lg;
+  cursor: pointer;
+  box-shadow: $shadow-xl;
+  transition: all $transition-normal;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 200px;
+  
+  &:hover {
+    transform: translateY(-4px) scale(1.05);
+    box-shadow: $shadow-2xl;
+  }
+  
+  &:active {
+    transform: translateY(-2px) scale(1.02);
+  }
+  
+  @include mobile {
+    bottom: $spacing-lg;
+    right: $spacing-lg;
+    min-width: 160px;
+    padding: $spacing-md $spacing-xl;
+    font-size: $text-base;
+  }
+}
+
+.buttonText {
+  position: relative;
+  z-index: 2;
+  font-family: $font-secondary;
+  letter-spacing: 0.02em;
+}
+
+.pulse {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  border-radius: $radius-full;
+  background: $gradient-primary;
+  z-index: 1;
+}
